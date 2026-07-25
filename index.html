@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="work">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Desk Timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-a:#eceef1;
+    --bg-b:#e3e6ea;
+    --dot:#d5d9de;
+    --label:#7c8a99;
+    --digit:#33475b;
+    --digit-glow:none;
+    --bar-bg:rgba(255,255,255,0.55);
+    --bar-border:rgba(255,255,255,0.9);
+    --bar-shadow:0 10px 30px rgba(90,105,120,0.18), inset 0 1px 0 rgba(255,255,255,0.6);
+    --icon:#57697c;
+    --icon-active:#2d3e50;
+    --btn-label:#93a1af;
+    --accent:#5b8def;
+    --font-digit:'Inter',sans-serif;
+    --font-ui:'Inter',sans-serif;
+    --digit-weight:800;
+    --card-bg:#ffffff;
+    --card-text:#33475b;
+    --card-sub:#8a95a1;
+    --card-border:rgba(0,0,0,0.06);
+    --modal-overlay:rgba(30,35,42,0.45);
+    --danger:#e0665a;
+  }
+
+  html[data-theme="study"]{
+    --bg-a:#ffffff;
+    --bg-b:#f6f8fb;
+    --dot:#eef1f5;
+    --label:#9aa7b5;
+    --digit:#3c4a5c;
+    --digit-glow:none;
+    --bar-bg:rgba(255,255,255,0.7);
+    --bar-border:rgba(240,244,248,1);
+    --bar-shadow:0 8px 24px rgba(120,140,160,0.14), inset 0 1px 0 rgba(255,255,255,0.8);
+    --icon:#6c9bd1;
+    --icon-active:#3c4a5c;
+    --btn-label:#a7b2bd;
+    --accent:#6c9bd1;
+    --font-digit:'Inter',sans-serif;
+    --digit-weight:600;
+    --card-bg:#ffffff;
+    --card-text:#3c4a5c;
+    --card-sub:#a7b2bd;
+    --card-border:rgba(0,0,0,0.05);
+  }
+
+  html[data-theme="coding"]{
+    --bg-a:#0b0d12;
+    --bg-b:#10131a;
+    --dot:#1a1f29;
+    --label:#5c7a86;
+    --digit:#6df0d8;
+    --digit-glow:0 0 18px rgba(109,240,216,0.35), 0 0 40px rgba(109,240,216,0.12);
+    --bar-bg:rgba(255,255,255,0.04);
+    --bar-border:rgba(255,255,255,0.08);
+    --bar-shadow:0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+    --icon:#6df0d8;
+    --icon-active:#e8fffb;
+    --btn-label:#5c7a86;
+    --accent:#8b7bf6;
+    --font-digit:'JetBrains Mono',monospace;
+    --digit-weight:700;
+    --card-bg:#12151d;
+    --card-text:#dfe9ea;
+    --card-sub:#5c7a86;
+    --card-border:rgba(255,255,255,0.07);
+    --modal-overlay:rgba(0,0,0,0.65);
+  }
+
+  html[data-theme="editing"]{
+    --bg-a:#20141f;
+    --bg-b:#2a1a28;
+    --dot:#37232f;
+    --label:#c9a06a;
+    --digit:#f0d9b5;
+    --digit-glow:0 0 24px rgba(227,184,115,0.18);
+    --bar-bg:rgba(255,255,255,0.05);
+    --bar-border:rgba(227,184,115,0.18);
+    --bar-shadow:0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+    --icon:#e3b873;
+    --icon-active:#f7e6c4;
+    --btn-label:#a9838f;
+    --accent:#e3b873;
+    --font-digit:'Playfair Display',serif;
+    --digit-weight:700;
+    --card-bg:#2a1a28;
+    --card-text:#f0d9b5;
+    --card-sub:#a9838f;
+    --card-border:rgba(227,184,115,0.15);
+    --modal-overlay:rgba(10,5,10,0.6);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--font-ui);
+    background:linear-gradient(160deg,var(--bg-a),var(--bg-b));
+    min-height:100dvh;
+    overflow:hidden;
+    transition:background .4s ease;
+  }
+
+  .app{
+    position:relative;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px 18px calc(18px + env(safe-area-inset-bottom));
+    background-image:
+      radial-gradient(var(--dot) 1.4px, transparent 1.4px);
+    background-size:22px 22px;
+    background-position:center;
+  }
+
+  .goal-name{
+    position:absolute;
+    top:calc(env(safe-area-inset-top) + 14px);
+    left:0; right:0;
+    text-align:center;
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:600;
+    color:var(--accent);
+    text-transform:uppercase;
+    opacity:0;
+    transform:translateY(-6px);
+    transition:all .3s ease;
+    pointer-events:none;
+  }
+  .goal-name.show{opacity:1; transform:translateY(0);}
+
+  .label{
+    font-size:13px;
+    letter-spacing:3.5px;
+    font-weight:600;
+    color:var(--label);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    text-align:center;
+    transition:color .4s ease;
+  }
+
+  .clock-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    margin-bottom:8px;
+  }
+
+  .digits{
+    font-family:var(--font-digit);
+    font-weight:var(--digit-weight);
+    font-size:clamp(46px, 15vw, 92px);
+    color:var(--digit);
+    text-shadow:var(--digit-glow);
+    letter-spacing:0.5px;
+    line-height:1;
+    white-space:nowrap;
+    transition:color .4s ease;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .ampm{
+    align-self:flex-end;
+    margin-bottom:0.35em;
+    margin-left:6px;
+    font-size:clamp(13px,3.2vw,17px);
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--label);
+  }
+  .ampm.hidden{display:none;}
+
+  .status-line{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:1px;
+    color:var(--label);
+    text-transform:uppercase;
+    min-height:18px;
+    margin-bottom:26px;
+    text-align:center;
+  }
+  .status-line.accent{color:var(--accent);}
+
+  .bar{
+    display:flex;
+    align-items:stretch;
+    justify-content:space-between;
+    gap:4px;
+    background:var(--bar-bg);
+    border:1px solid var(--bar-border);
+    box-shadow:var(--bar-shadow);
+    border-radius:34px;
+    padding:12px 10px;
+    width:100%;
+    max-width:420px;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    transition:all .4s ease;
+  }
+
+  .btn{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    background:none;
+    border:none;
+    padding:8px 2px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:opacity .2s ease, transform .15s ease, background .2s ease;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .btn:active{transform:scale(0.92);}
+  .btn svg{width:22px; height:22px; stroke:var(--icon); fill:none; transition:stroke .3s ease;}
+  .btn.filled svg{fill:var(--icon); stroke:none;}
+  .btn span{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.6px;
+    color:var(--btn-label);
+    text-transform:uppercase;
+  }
+  .btn.disabled{opacity:0.35; pointer-events:none;}
+  .btn.on svg{stroke:var(--icon-active);}
+  .btn.on.filled svg{fill:var(--icon-active);}
+  .btn.on span{color:var(--icon-active);}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;
+    left:50%; bottom:calc(env(safe-area-inset-bottom) + 26px);
+    transform:translate(-50%, 20px);
+    background:var(--card-bg);
+    color:var(--card-text);
+    border:1px solid var(--card-border);
+    padding:12px 20px;
+    border-radius:16px;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:0 12px 30px rgba(0,0,0,0.2);
+    opacity:0;
+    pointer-events:none;
+    transition:all .35s ease;
+    max-width:90vw;
+    text-align:center;
+    z-index:60;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0);}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:var(--modal-overlay);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease;
+    z-index:50;
+    backdrop-filter:blur(3px);
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    width:100%;
+    max-width:480px;
+    max-height:86dvh;
+    overflow-y:auto;
+    background:var(--card-bg);
+    color:var(--card-text);
+    border-radius:26px 26px 0 0;
+    padding:20px 20px calc(24px + env(safe-area-inset-bottom));
+    transform:translateY(30px);
+    transition:transform .3s ease;
+    box-shadow:0 -10px 40px rgba(0,0,0,0.25);
+  }
+  .overlay.show .sheet{transform:translateY(0);}
+  .sheet-handle{
+    width:40px; height:4px; border-radius:3px;
+    background:var(--card-border);
+    margin:0 auto 16px;
+  }
+  .sheet h2{
+    font-size:18px; margin:0 0 4px; font-weight:800;
+  }
+  .sheet .sub{font-size:12.5px; color:var(--card-sub); margin:0 0 18px;}
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block; font-size:11.5px; font-weight:700; letter-spacing:0.5px;
+    text-transform:uppercase; color:var(--card-sub); margin-bottom:6px;
+  }
+  .field input[type="text"], .field input[type="number"]{
+    width:100%;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid var(--card-border);
+    background:rgba(127,127,127,0.06);
+    color:var(--card-text);
+    font-size:15px;
+    font-family:var(--font-ui);
+    outline:none;
+  }
+  .field input:focus{border-color:var(--accent);}
+  .row2{display:flex; gap:10px;}
+  .row2 > div{flex:1;}
+
+  .break-row{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(127,127,127,0.06);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:10px 10px;
+    margin-bottom:8px;
+  }
+  .break-row .field{margin:0; flex:1;}
+  .break-row .field input{padding:9px 10px; font-size:13.5px;}
+  .break-row .rm{
+    background:none; border:none; color:var(--danger);
+    font-size:18px; font-weight:800; cursor:pointer; padding:4px 6px;
+  }
+
+  .ghost-btn{
+    width:100%;
+    padding:12px;
+    border-radius:14px;
+    border:1.5px dashed var(--card-border);
+    background:none;
+    color:var(--card-sub);
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    margin-bottom:18px;
+  }
+  .primary-btn{
+    width:100%;
+    padding:15px;
+    border-radius:16px;
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    font-weight:800;
+    font-size:15px;
+    cursor:pointer;
+    letter-spacing:0.3px;
+  }
+  .secondary-btn{
+    width:100%;
+    padding:13px;
+    border-radius:16px;
+    border:none;
+    background:rgba(127,127,127,0.12);
+    color:var(--card-text);
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    margin-top:10px;
+  }
+
+  .theme-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;}
+  .theme-opt{
+    border-radius:16px;
+    padding:14px 12px;
+    border:2px solid var(--card-border);
+    cursor:pointer;
+    text-align:left;
+  }
+  .theme-opt.active{border-color:var(--accent);}
+  .theme-opt .swatch{width:100%; height:26px; border-radius:8px; margin-bottom:8px;}
+  .theme-opt b{display:block; font-size:13px;}
+  .theme-opt small{color:var(--card-sub); font-size:11px;}
+
+  .sw-work{background:linear-gradient(135deg,#eceef1,#33475b);}
+  .sw-study{background:linear-gradient(135deg,#ffffff,#6c9bd1);}
+  .sw-coding{background:linear-gradient(135deg,#0b0d12,#6df0d8);}
+  .sw-editing{background:linear-gradient(135deg,#20141f,#e3b873);}
+
+  .menu-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 2px; border-bottom:1px solid var(--card-border);
+    cursor:pointer; font-weight:600; font-size:14.5px;
+  }
+  .menu-row:last-child{border-bottom:none;}
+  .menu-row .chev{color:var(--card-sub); font-size:16px;}
+
+  .hist-day{
+    padding:14px 2px; border-bottom:1px solid var(--card-border);
+  }
+  .hist-day:last-child{border-bottom:none;}
+  .hist-date{font-weight:800; font-size:13.5px; margin-bottom:8px;}
+  .hist-date.today{color:var(--accent);}
+  .hist-cats{display:flex; flex-wrap:wrap; gap:8px;}
+  .hist-chip{
+    font-size:11.5px; font-weight:700; padding:5px 10px;
+    border-radius:10px; background:rgba(127,127,127,0.1); color:var(--card-text);
+  }
+  .empty-hist{color:var(--card-sub); font-size:13px; text-align:center; padding:30px 0;}
+
+  .credit{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:0.5px;
+    font-weight:600;
+    color:var(--card-sub);
+    opacity:0.6;
+    margin-top:22px;
+  }
+
+  .footer-credit{
+    position:absolute;
+    bottom:calc(env(safe-area-inset-bottom) + 6px);
+    left:0; right:0;
+    text-align:center;
+    font-size:9.5px;
+    letter-spacing:0.6px;
+    font-weight:600;
+    color:var(--label);
+    opacity:0.35;
+    pointer-events:none;
+  }
+
+  .close-x{
+    position:absolute; top:16px; right:16px;
+    width:30px; height:30px; border-radius:50%;
+    background:rgba(127,127,127,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:var(--card-sub); cursor:pointer; border:none;
+  }
+  .sheet-inner{position:relative;}
+
+  .goal-complete-flash{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    background:var(--modal-overlay); opacity:0; pointer-events:none; transition:opacity .3s ease; z-index:70;
+  }
+  .goal-complete-flash.show{opacity:1; pointer-events:auto;}
+  .gc-card{
+    background:var(--card-bg); color:var(--card-text); padding:34px 28px; border-radius:24px;
+    text-align:center; max-width:300px; box-shadow:0 20px 50px rgba(0,0,0,0.3);
+  }
+  .gc-card .emoji{font-size:44px; margin-bottom:10px;}
+  .gc-card h3{margin:0 0 6px; font-size:19px;}
+  .gc-card p{margin:0 0 20px; font-size:13px; color:var(--card-sub);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="goal-name" id="goalNameTag"></div>
+
+  <div class="label" id="labelText">HOURS : MINUTES : SECONDS</div>
+
+  <div class="clock-wrap">
+    <div class="digits" id="digits">00:00:00</div>
+    <div class="ampm" id="ampm">AM</div>
+  </div>
+
+  <div class="status-line" id="statusLine">&nbsp;</div>
+
+  <div class="bar">
+    <button class="btn" id="btnStart" data-action="start">
+      <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg>
+      <span id="startLabel">Start</span>
+    </button>
+    <button class="btn disabled" id="btnPause" data-action="pause">
+      <svg viewBox="0 0 24 24" id="pauseIcon"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg>
+      <span id="pauseLabel">Pause</span>
+    </button>
+    <button class="btn disabled" id="btnEnd" data-action="end">
+      <svg viewBox="0 0 24 24"><path d="M4 12h13M12 6l7 6-7 6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>End</span>
+    </button>
+    <button class="btn" id="btnGoal" data-action="goal">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" stroke-width="1.8"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+      <span>Goal</span>
+    </button>
+    <button class="btn" id="btnSettings" data-action="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-width="1.8"/><path stroke-width="1.8" d="M19.4 13.5a7.6 7.6 0 000-3l2-1.6-2-3.4-2.4.9a7.7 7.7 0 00-2.6-1.5L14 2h-4l-.4 2.4a7.7 7.7 0 00-2.6 1.5l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 000 3l-2 1.6 2 3.4 2.4-.9c.8.6 1.7 1.1 2.6 1.5L10 22h4l.4-2.4c.9-.4 1.8-.9 2.6-1.5l2.4.9 2-3.4-2-1.6z"/></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+
+  <div class="footer-credit">Makenator Industries</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Goal setup modal -->
+<div class="overlay" id="goalOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-inner">
+      <button class="close-x" data-close="goalOverlay">✕</button>
+      <h2>Set your goal</h2>
+      <p class="sub">Name it, set a duration, and add breaks whenever you want them.</p>
+
+      <div class="field">
+        <label>Goal name</label>
+        <input type="text" id="goalName" placeholder="e.g. Deep Work Session" maxlength="30">
+      </div>
+
+      <div class="field">
+        <label>Total duration</label>
+        <div class="row2">
+          <div><input type="number" id="goalHours" min="0" max="12" placeholder="Hours" value="1"></div>
+          <div><input type="number" id="goalMinutes" min="0" max="59" placeholder="Minutes" value="0"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Breaks</label>
+        <div id="breaksList"></div>
+        <button class="ghost-btn" id="addBreakBtn" type="button">+ Add a break</button>
+      </div>
+
+      <button class="primary-btn" id="startGoalBtn">Start Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-inner">
+      <button class="close-x" data-close="settingsOverlay">✕</button>
+      <h2>Settings</h2>
+      <p class="sub">Choose a mode. Your time is tracked separately for each one.</p>
+
+      <div class="theme-grid" id="themeGrid">
+        <div class="theme-opt" data-theme-opt="work"><div class="swatch sw-work"></div><b>Work</b><small>Default light</small></div>
+        <div class="theme-opt" data-theme-opt="study"><div class="swatch sw-study"></div><b>Study</b><small>Minimal light</small></div>
+        <div class="theme-opt" data-theme-opt="coding"><div class="swatch sw-coding"></div><b>Coding</b><small>Dark minimal</small></div>
+        <div class="theme-opt" data-theme-opt="editing"><div class="swatch sw-editing"></div><b>Editing</b><small>Warm editorial</small></div>
+      </div>
+
+      <div class="menu-row" id="openHistory"><span>View history</span><span class="chev">›</span></div>
+      <div class="menu-row" id="resetData"><span style="color:var(--danger)">Reset all data</span><span class="chev">›</span></div>
+      <div class="credit">Created by Makenator Industries</div>
+    </div>
+  </div>
+</div>
+
+<!-- History modal -->
+<div class="overlay" id="historyOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-inner">
+      <button class="close-x" data-close="historyOverlay">✕</button>
+      <h2>History</h2>
+      <p class="sub">Every day you've shown up.</p>
+      <div id="historyList"></div>
+      <div class="credit">Created by Makenator Industries</div>
+    </div>
+  </div>
+</div>
+
+<div class="goal-complete-flash" id="goalFlash">
+  <div class="gc-card">
+    <div class="emoji">🎉</div>
+    <h3 id="gcTitle">Goal complete</h3>
+    <p id="gcSub">Nice work. Time saved to today's log.</p>
+    <button class="primary-btn" id="gcClose">Done</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "deskTimerApp_v1";
+  var htmlEl = document.documentElement;
+
+  var els = {
+    labelText: document.getElementById('labelText'),
+    digits: document.getElementById('digits'),
+    ampm: document.getElementById('ampm'),
+    statusLine: document.getElementById('statusLine'),
+    goalNameTag: document.getElementById('goalNameTag'),
+    btnStart: document.getElementById('btnStart'),
+    btnPause: document.getElementById('btnPause'),
+    btnEnd: document.getElementById('btnEnd'),
+    btnGoal: document.getElementById('btnGoal'),
+    btnSettings: document.getElementById('btnSettings'),
+    startLabel: document.getElementById('startLabel'),
+    pauseLabel: document.getElementById('pauseLabel'),
+    toast: document.getElementById('toast'),
+    goalOverlay: document.getElementById('goalOverlay'),
+    settingsOverlay: document.getElementById('settingsOverlay'),
+    historyOverlay: document.getElementById('historyOverlay'),
+    goalName: document.getElementById('goalName'),
+    goalHours: document.getElementById('goalHours'),
+    goalMinutes: document.getElementById('goalMinutes'),
+    breaksList: document.getElementById('breaksList'),
+    addBreakBtn: document.getElementById('addBreakBtn'),
+    startGoalBtn: document.getElementById('startGoalBtn'),
+    themeGrid: document.getElementById('themeGrid'),
+    openHistory: document.getElementById('openHistory'),
+    resetData: document.getElementById('resetData'),
+    historyList: document.getElementById('historyList'),
+    goalFlash: document.getElementById('goalFlash'),
+    gcTitle: document.getElementById('gcTitle'),
+    gcSub: document.getElementById('gcSub'),
+    gcClose: document.getElementById('gcClose')
+  };
+
+  var CATS = {
+    work:   {label:"Work"},
+    study:  {label:"Study"},
+    coding: {label:"Coding"},
+    editing:{label:"Editing"}
+  };
+
+  var data = loadData();
+  htmlEl.setAttribute('data-theme', data.category);
+
+  // runtime state
+  var S = {
+    mode: 'idle', // idle, running, paused, goalRunning, goalBreak, goalPaused
+    accumulatedMs: 0,
+    sessionStart: null,
+    goal: null // {name, totalMs, breaks:[{afterMs, durMs, triggered}], breakStartTs, workBeforeBreakMs}
+  };
+
+  restoreActiveSession();
+  renderIdleLabel();
+  updateButtonStates();
+
+  setInterval(tick, 1000);
+  tick();
+
+  // ---------------- persistence ----------------
+  function loadData(){
+    var raw;
+    try{ raw = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){ raw = null; }
+    if(!raw) raw = {};
+    if(!raw.category) raw.category = 'work';
+    if(!raw.history) raw.history = {};
+    return raw;
+  }
+  function saveData(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+  }
+  function saveActiveSession(){
+    data.activeSession = (S.mode==='idle') ? null : {
+      mode:S.mode, category:data.category, accumulatedMs:S.accumulatedMs,
+      sessionStart:S.sessionStart, goal:S.goal
+    };
+    saveData();
+  }
+  function restoreActiveSession(){
+    var a = data.activeSession;
+    if(!a) return;
+    S.mode = a.mode;
+    S.accumulatedMs = a.accumulatedMs;
+    S.sessionStart = a.sessionStart;
+    S.goal = a.goal;
+  }
+
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function addToHistory(cat, seconds){
+    if(seconds<=0) return;
+    var k = todayKey();
+    if(!data.history[k]) data.history[k] = {work:0,study:0,coding:0,editing:0};
+    if(data.history[k][cat]===undefined) data.history[k][cat]=0;
+    data.history[k][cat] += Math.round(seconds);
+    saveData();
+  }
+
+  // ---------------- helpers ----------------
+  function pad(n){ return (n<10?"0":"")+n; }
+  function fmtHMS(totalSeconds){
+    totalSeconds = Math.max(0, Math.round(totalSeconds));
+    var h = Math.floor(totalSeconds/3600);
+    var m = Math.floor((totalSeconds%3600)/60);
+    var s = totalSeconds%60;
+    return pad(h)+":"+pad(m)+":"+pad(s);
+  }
+  function fmtHM(totalSeconds){
+    var h = Math.floor(totalSeconds/3600);
+    var m = Math.round((totalSeconds%3600)/60);
+    if(h<=0) return m+"m";
+    return h+"h "+m+"m";
+  }
+  function showToast(msg, ms){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ els.toast.classList.remove('show'); }, ms||2200);
+  }
+  function vibrate(pattern){
+    if(navigator.vibrate){ try{ navigator.vibrate(pattern); }catch(e){} }
+  }
+
+  // ---------------- main tick ----------------
+  function tick(){
+    var now = Date.now();
+
+    if(S.mode === 'idle'){
+      renderClock(now);
+    } else if(S.mode === 'running'){
+      var elapsed = S.accumulatedMs + (now - S.sessionStart);
+      els.labelText.textContent = "WORK TIME ELAPSED";
+      els.digits.textContent = fmtHMS(elapsed/1000);
+      els.statusLine.textContent = "Session running · " + CATS[data.category].label;
+      els.ampm.classList.add('hidden');
+    } else if(S.mode === 'paused'){
+      els.labelText.textContent = "PAUSED";
+      els.digits.textContent = fmtHMS(S.accumulatedMs/1000);
+      els.statusLine.textContent = "Tap start to resume";
+      els.ampm.classList.add('hidden');
+    } else if(S.mode === 'goalRunning'){
+      tickGoalRunning(now);
+    } else if(S.mode === 'goalBreak'){
+      tickGoalBreak(now);
+    } else if(S.mode === 'goalPaused'){
+      els.labelText.textContent = "GOAL PAUSED";
+      els.digits.textContent = fmtHMS((S.goal.totalMs - S.accumulatedMs)/1000);
+      els.statusLine.textContent = S.goal.name;
+      els.ampm.classList.add('hidden');
+    }
+
+    updateButtonStates();
+  }
+
+  function renderClock(now){
+    var d = new Date(now);
+    var h = d.getHours();
+    var ampm = h>=12 ? "PM":"AM";
+    var h12 = h%12; if(h12===0) h12=12;
+    els.labelText.textContent = "HOURS : MINUTES : SECONDS";
+    els.digits.textContent = pad(h12)+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+    els.ampm.textContent = ampm;
+    els.ampm.classList.remove('hidden');
+    els.statusLine.innerHTML = "&nbsp;";
+    els.goalNameTag.classList.remove('show');
+  }
+
+  function tickGoalRunning(now){
+    var workElapsed = S.accumulatedMs + (now - S.sessionStart);
+    var remaining = S.goal.totalMs - workElapsed;
+
+    // check breaks
+    var nextBreak = null;
+    for(var i=0;i<S.goal.breaks.length;i++){
+      var b = S.goal.breaks[i];
+      if(!b.triggered && workElapsed >= b.afterMs){ nextBreak = b; break; }
+    }
+    if(nextBreak){
+      nextBreak.triggered = true;
+      S.accumulatedMs = workElapsed;
+      S.mode = 'goalBreak';
+      S.goal.breakStartTs = now;
+      S.goal.activeBreakDur = nextBreak.durMs;
+      vibrate([120,60,120]);
+      showToast("Break time");
+      saveActiveSession();
+      return tickGoalBreak(now);
+    }
+
+    if(remaining<=0){
+      finishGoal(S.goal.totalMs/1000, true);
+      return;
+    }
+
+    els.labelText.textContent = "GOAL · " + Math.max(0,Math.round((workElapsed/S.goal.totalMs)*100)) + "%";
+    els.digits.textContent = fmtHMS(remaining/1000);
+    els.statusLine.textContent = "";
+    els.ampm.classList.add('hidden');
+    els.goalNameTag.textContent = S.goal.name;
+    els.goalNameTag.classList.add('show');
+    saveActiveSession();
+  }
+
+  function tickGoalBreak(now){
+    var elapsedBreak = now - S.goal.breakStartTs;
+    var remaining = S.goal.activeBreakDur - elapsedBreak;
+    if(remaining<=0){
+      S.mode = 'goalRunning';
+      S.sessionStart = now;
+      vibrate([120,60,120,60,120]);
+      showToast("Break's over — back to it");
+      saveActiveSession();
+      return;
+    }
+    els.labelText.textContent = "BREAK";
+    els.digits.textContent = fmtHMS(remaining/1000);
+    els.statusLine.textContent = S.goal.name;
+    els.ampm.classList.add('hidden');
+    els.goalNameTag.textContent = S.goal.name;
+    els.goalNameTag.classList.add('show');
+    saveActiveSession();
+  }
+
+  function finishGoal(totalSeconds, completed){
+    addToHistory(data.category, totalSeconds);
+    vibrate([200,100,200,100,300]);
+    els.gcTitle.textContent = completed ? "Goal complete" : "Goal ended";
+    els.gcSub.textContent = "\"" + S.goal.name + "\" · " + fmtHM(totalSeconds) + " saved to " + CATS[data.category].label + ".";
+    els.goalFlash.classList.add('show');
+    resetToIdle();
+  }
+
+  function resetToIdle(){
+    S.mode='idle'; S.accumulatedMs=0; S.sessionStart=null; S.goal=null;
+    data.activeSession = null;
+    saveData();
+    els.goalNameTag.classList.remove('show');
+    renderIdleLabel();
+  }
+
+  function renderIdleLabel(){
+    els.labelText.textContent = "HOURS : MINUTES : SECONDS";
+    els.statusLine.innerHTML = "&nbsp;";
+  }
+
+  function updateButtonStates(){
+    var m = S.mode;
+    var isIdle = m==='idle';
+    var isPausedLike = (m==='paused' || m==='goalPaused');
+    var isActive = (m==='running' || m==='goalRunning' || m==='goalBreak' || isPausedLike);
+
+    els.btnStart.classList.toggle('disabled', isActive && !isPausedLike);
+    els.btnStart.classList.toggle('on', m==='running' || m==='goalRunning' || m==='goalBreak');
+    els.startLabel.textContent = isPausedLike ? "Resume" : "Start";
+
+    els.btnPause.classList.toggle('disabled', isIdle);
+    els.pauseLabel.textContent = isPausedLike ? "Paused" : "Pause";
+    els.btnPause.classList.toggle('on', isPausedLike);
+
+    els.btnEnd.classList.toggle('disabled', isIdle);
+
+    els.btnGoal.classList.toggle('disabled', isActive);
+  }
+
+  // ---------------- button actions ----------------
+  els.btnStart.addEventListener('click', function(){
+    if(els.btnStart.classList.contains('disabled')) return;
+    var now = Date.now();
+    if(S.mode==='idle'){
+      S.mode='running'; S.accumulatedMs=0; S.sessionStart=now;
+    } else if(S.mode==='paused'){
+      S.mode='running'; S.sessionStart=now;
+    } else if(S.mode==='goalPaused'){
+      S.mode='goalRunning'; S.sessionStart=now;
+    }
+    saveActiveSession();
+    tick();
+  });
+
+  els.btnPause.addEventListener('click', function(){
+    if(els.btnPause.classList.contains('disabled')) return;
+    var now = Date.now();
+    if(S.mode==='running'){
+      S.accumulatedMs += (now - S.sessionStart);
+      S.sessionStart = null;
+      S.mode = 'paused';
+    } else if(S.mode==='goalRunning'){
+      S.accumulatedMs += (now - S.sessionStart);
+      S.sessionStart = null;
+      S.mode = 'goalPaused';
+    } else if(S.mode==='goalBreak'){
+      // treat as pausing the whole goal at current break point
+      S.mode = 'goalPaused';
+    } else if(S.mode==='paused'){
+      S.mode='running'; S.sessionStart=now;
+    } else if(S.mode==='goalPaused'){
+      S.mode='goalRunning'; S.sessionStart=now;
+    }
+    saveActiveSession();
+    tick();
+  });
+
+  els.btnEnd.addEventListener('click', function(){
+    if(els.btnEnd.classList.contains('disabled')) return;
+    var now = Date.now();
+    if(S.mode==='running' || S.mode==='paused'){
+      var elapsedMs = S.accumulatedMs + (S.mode==='running' ? (now - S.sessionStart) : 0);
+      var seconds = elapsedMs/1000;
+      addToHistory(data.category, seconds);
+      showToast("Saved " + fmtHM(seconds) + " to " + CATS[data.category].label);
+      resetToIdle();
+    } else if(S.mode==='goalRunning' || S.mode==='goalPaused' || S.mode==='goalBreak'){
+      var workElapsed = S.accumulatedMs + (S.mode==='goalRunning' ? (now - S.sessionStart) : 0);
+      finishGoal(workElapsed/1000, false);
+    }
+  });
+
+  els.btnGoal.addEventListener('click', function(){
+    if(els.btnGoal.classList.contains('disabled')) return;
+    openOverlay(els.goalOverlay);
+  });
+
+  els.btnSettings.addEventListener('click', function(){
+    highlightActiveTheme();
+    openOverlay(els.settingsOverlay);
+  });
+
+  // ---------------- overlays ----------------
+  function openOverlay(o){ o.classList.add('show'); }
+  function closeOverlay(o){ o.classList.remove('show'); }
+  document.querySelectorAll('[data-close]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      closeOverlay(document.getElementById(btn.getAttribute('data-close')));
+    });
+  });
+  [els.goalOverlay, els.settingsOverlay, els.historyOverlay].forEach(function(o){
+    o.addEventListener('click', function(e){ if(e.target===o) closeOverlay(o); });
+  });
+
+  // ---------------- goal builder ----------------
+  var breakCount = 0;
+  function addBreakRow(afterVal, durVal){
+    breakCount++;
+    var id = 'brk'+breakCount;
+    var row = document.createElement('div');
+    row.className = 'break-row';
+    row.setAttribute('data-id', id);
+    row.innerHTML =
+      '<div class="field"><label>After (min)</label><input type="number" min="1" class="brk-after" value="'+(afterVal||25)+'"></div>'+
+      '<div class="field"><label>Length (min)</label><input type="number" min="1" class="brk-dur" value="'+(durVal||5)+'"></div>'+
+      '<button class="rm" type="button">✕</button>';
+    row.querySelector('.rm').addEventListener('click', function(){ row.remove(); });
+    els.breaksList.appendChild(row);
+  }
+  els.addBreakBtn.addEventListener('click', function(){ addBreakRow(); });
+
+  els.startGoalBtn.addEventListener('click', function(){
+    var name = els.goalName.value.trim() || "Focus Goal";
+    var hrs = parseInt(els.goalHours.value,10) || 0;
+    var mins = parseInt(els.goalMinutes.value,10) || 0;
+    var totalMs = (hrs*3600 + mins*60) * 1000;
+    if(totalMs<=0){ showToast("Set a duration longer than 0"); return; }
+
+    var breaks = [];
+    els.breaksList.querySelectorAll('.break-row').forEach(function(row){
+      var after = parseFloat(row.querySelector('.brk-after').value)||0;
+      var dur = parseFloat(row.querySelector('.brk-dur').value)||0;
+      if(after>0 && dur>0){
+        breaks.push({afterMs: after*60000, durMs: dur*60000, triggered:false});
+      }
+    });
+    breaks.sort(function(a,b){ return a.afterMs-b.afterMs; });
+
+    S.mode = 'goalRunning';
+    S.accumulatedMs = 0;
+    S.sessionStart = Date.now();
+    S.goal = { name:name, totalMs:totalMs, breaks:breaks };
+    saveActiveSession();
+    closeOverlay(els.goalOverlay);
+    showToast("Goal started: " + name);
+    tick();
+  });
+
+  // seed one break row by default
+  addBreakRow(25,5);
+
+  // ---------------- settings / themes ----------------
+  function highlightActiveTheme(){
+    els.themeGrid.querySelectorAll('.theme-opt').forEach(function(opt){
+      opt.classList.toggle('active', opt.getAttribute('data-theme-opt')===data.category);
+    });
+  }
+  els.themeGrid.querySelectorAll('.theme-opt').forEach(function(opt){
+    opt.addEventListener('click', function(){
+      var t = opt.getAttribute('data-theme-opt');
+      data.category = t;
+      htmlEl.setAttribute('data-theme', t);
+      saveData();
+      highlightActiveTheme();
+      showToast(CATS[t].label + " mode");
+    });
+  });
+
+  els.openHistory.addEventListener('click', function(){
+    renderHistory();
+    closeOverlay(els.settingsOverlay);
+    openOverlay(els.historyOverlay);
+  });
+
+  els.resetData.addEventListener('click', function(){
+    if(confirm("This will erase all saved history and settings. Continue?")){
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+
+  function renderHistory(){
+    var keys = Object.keys(data.history).sort().reverse();
+    if(keys.length===0){
+      els.historyList.innerHTML = '<div class="empty-hist">No sessions logged yet.<br>Start a timer to begin your history.</div>';
+      return;
+    }
+    var tKey = todayKey();
+    var html = '';
+    keys.forEach(function(k){
+      var day = data.history[k];
+      var isToday = (k===tKey);
+      var dateObj = new Date(k+"T00:00:00");
+      var dateStr = dateObj.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'});
+      html += '<div class="hist-day">';
+      html += '<div class="hist-date'+(isToday?' today':'')+'">'+(isToday?'Today · ':'')+dateStr+'</div>';
+      html += '<div class="hist-cats">';
+      Object.keys(CATS).forEach(function(c){
+        var secs = day[c]||0;
+        if(secs>0){
+          html += '<div class="hist-chip">'+CATS[c].label+': '+fmtHM(secs)+'</div>';
+        }
+      });
+      if(Object.keys(CATS).every(function(c){return !day[c];})){
+        html += '<div class="hist-chip">No time logged</div>';
+      }
+      html += '</div></div>';
+    });
+    els.historyList.innerHTML = html;
+  }
+
+  els.gcClose.addEventListener('click', function(){
+    els.goalFlash.classList.remove('show');
+  });
+
+  // keep session alive across visibility changes / reloads
+  window.addEventListener('beforeunload', saveActiveSession);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) saveActiveSession();
+  });
+
+})();
+</script>
+</body>
+</html>
